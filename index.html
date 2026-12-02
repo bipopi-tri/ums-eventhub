@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMS EventHub — Universiti Malaysia Sabah Campus Events</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ums: {
+              blue: '#0F2C59',
+              navy: '#091B36',
+              gold: '#F59E0B',
+              pink: '#BE185D',
+              teal: '#0D9488',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.85;
+      }
+      70% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+    }
+    .pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulseRing 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+    .building-node {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .building-node:hover .building-shape {
+      filter: brightness(1.07);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900 overflow-x-hidden">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-ums-navy text-white shadow-lg border-b border-white/10">
+    <div class="max-w-[1600px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button id="brand-reset-btn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-ums-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z" />
+              <circle cx="12" cy="11" r="2.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-xl tracking-tight text-white">UMS <span class="text-amber-400">EventHub</span></span>
+              <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-amber-300 border border-amber-400/30">Kota Kinabalu</span>
+            </div>
+            <p class="text-[11px] text-slate-300 hidden sm:block">Universiti Malaysia Sabah Interactive Campus Map</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- My Passes Button -->
+      <div class="order-2 lg:order-4 flex items-center shrink-0">
+        <button
+          id="open-passes-btn"
+          type="button"
+          class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-ums-navy text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-95 shrink-0"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 1 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 1 1 0-4V7a2 2 0 0 0-2-2H5Z" />
+          </svg>
+          <span>My Passes</span>
+          <span id="passes-count-badge" class="px-1.5 py-0.5 text-[11px] font-extrabold rounded-full bg-ums-navy text-amber-400">1</span>
+        </button>
+      </div>
+
+      <!-- Sample UMS Student Profile Switcher (Full width on mobile so 10-char matric ID never truncates) -->
+      <div class="order-3 w-full sm:w-auto sm:ml-auto lg:ml-0 flex items-center bg-white/10 border border-white/15 rounded-xl px-3 py-2 sm:py-1.5 gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Active Sample Student"></span>
+        <label for="header-student-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-300 shrink-0 sm:hidden">Student:</label>
+        <select
+          id="header-student-select"
+          aria-label="Active Sample UMS Student"
+          class="w-full sm:w-auto bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer pr-1"
+          title="Switch Sample UMS Student Profile for 1-Click Registration"
+        >
+          <!-- Populated by JS -->
+        </select>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="order-4 lg:order-2 w-full lg:w-72 xl:w-96 relative">
+        <span class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" />
+          </svg>
+        </span>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search UMS events, clubs, or venues..."
+          class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:bg-white/15 focus:border-amber-400 transition"
+        />
+        <button id="clear-search-btn" type="button" class="hidden absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-white" title="Clear search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Bar (Full left & right scroll padding on mobile so "All 16" is never clipped) -->
+    <div class="bg-ums-blue/95 border-t border-white/10">
+      <div class="max-w-[1600px] mx-auto px-3.5 sm:px-6 py-2.5 flex items-center lg:justify-between gap-4 overflow-x-auto no-scrollbar scroll-pl-3.5 sm:scroll-pl-6">
+        <div id="category-filters" class="flex items-center gap-2 shrink-0 pr-3.5 sm:pr-0">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <div class="hidden xl:flex items-center gap-4 text-xs text-slate-300 shrink-0">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 border border-white inline-block"></span> Number badge = Events at building (Sum = 16)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Passes scoped strictly to active student</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Interactive Campus Map + Event Listings -->
+  <main class="max-w-[1600px] mx-auto p-3.5 sm:p-5 lg:p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+      <!-- LEFT COLUMN (7 cols on desktop): Interactive UMS Campus Map -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+        <!-- Map Top Bar -->
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <h1 class="font-bold text-slate-800 text-base sm:text-lg">Interactive UMS Campus Map</h1>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Tap any building pin to filter events. Drag with 1 finger or pinch with 2 fingers to zoom.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="show-all-buildings-btn"
+              type="button"
+              class="text-xs font-bold px-3.5 py-2 rounded-xl bg-ums-blue text-white hover:bg-ums-navy transition shadow-sm"
+            >
+              All 8 Venues (16 Events)
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Map Viewport -->
+        <div id="map-viewport" class="relative w-full h-[360px] sm:h-[470px] lg:h-[620px] bg-[#D9F2E1] overflow-hidden select-none touch-none">
+          <!-- Illustrated Interactive UMS Kota Kinabalu Campus SVG -->
+          <svg
+            id="campus-map-svg"
+            viewBox="0 0 1000 720"
+            preserveAspectRatio="xMidYMid meet"
+            class="w-full h-full cursor-grab active:cursor-grabbing"
+            aria-label="Universiti Malaysia Sabah Kota Kinabalu Campus Map"
+          >
+            <defs>
+              <!-- Sea Gradient (Sepanggar Bay / South China Sea on Northwest) -->
+              <linearGradient id="seaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0369A1" />
+                <stop offset="55%" stop-color="#0EA5E9" />
+                <stop offset="100%" stop-color="#7DD3FC" />
+              </linearGradient>
+              <!-- Campus Lush Green Terrain Gradient -->
+              <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#DCFCE7" />
+                <stop offset="55%" stop-color="#BBF7D0" />
+                <stop offset="100%" stop-color="#86EFAC" />
+              </linearGradient>
+              <!-- Central Hill Elevation Gradient (Bukit Canselor) -->
+              <radialGradient id="centralHillGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#16A34A" stop-opacity="0.34" />
+                <stop offset="65%" stop-color="#22C55E" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
+              </radialGradient>
+              <!-- Drop Shadow for Buildings -->
+              <filter id="buildingShadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.24" />
+              </filter>
+              <!-- Badge Shadow -->
+              <filter id="badgeShadow" x="-35%" y="-35%" width="170%" height="170%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.32" />
+              </filter>
+            </defs>
+
+            <!-- Pannable & Zoomable World Group -->
+            <g id="map-world-group" transform="translate(0, 0) scale(1)">
+              <!-- Base Landmass -->
+              <rect x="-250" y="-250" width="1500" height="1220" fill="url(#landGrad)" />
+
+              <!-- NORTHWEST COAST: Sepanggar Bay / South China Sea -->
+              <path
+                d="M -250,-250 L 385,-250 C 365,-90 330,45 275,135 C 225,215 160,295 115,395 C 75,485 55,610 45,970 L -250,970 Z"
+                fill="url(#seaGrad)"
+              />
+              <!-- Sandy ODEC Beachfront Cove along Northwest Shore -->
+              <path
+                d="M 385,-250 C 365,-90 330,45 275,135 C 225,215 160,295 115,395 C 75,485 55,610 45,970 L 70,970 C 80,610 100,485 140,395 C 185,295 250,215 300,135 C 355,45 390,-90 410,-250 Z"
+                fill="#FDE68A"
+              />
+              <!-- Sea Wave Accents & Labels -->
+              <path d="M 45,105 Q 80,93 115,105 T 185,105" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />
+              <path d="M 28,225 Q 63,213 98,225 T 168,225" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+              <path d="M 18,345 Q 50,335 82,345 T 135,345" fill="none" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round" opacity="0.55" />
+              <text x="115" y="145" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" letter-spacing="1.8" opacity="0.92" transform="rotate(-24 115,145)">SEPANGGAR BAY</text>
+              <text x="92" y="172" text-anchor="middle" fill="#BAE6FD" font-size="10.5" font-weight="700" letter-spacing="1.4" opacity="0.9" transform="rotate(-24 92,172)">SOUTH CHINA SEA</text>
+
+              <!-- CENTRAL HILL (Bukit Canselor) Topographic Contours -->
+              <ellipse cx="415" cy="265" rx="135" ry="98" fill="url(#centralHillGrad)" />
+              <ellipse cx="415" cy="265" rx="92" ry="66" fill="none" stroke="#15803D" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.45" />
+              <ellipse cx="415" cy="265" rx="60" ry="42" fill="none" stroke="#15803D" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5" />
+              <text x="415" y="205" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800" letter-spacing="1.2" opacity="0.75">CENTRAL HILL</text>
+
+              <!-- Zone Watermarks for Geographic Clarity -->
+              <text x="565" y="72" text-anchor="middle" fill="#166534" font-size="10" font-weight="800" letter-spacing="1.4" opacity="0.55">NORTHERN ACADEMIC ZONE</text>
+              <text x="572" y="485" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800" letter-spacing="1.2" opacity="0.55">CENTRAL ACADEMIC CORE</text>
+              <text x="815" y="242" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800" letter-spacing="1.2" opacity="0.55">EAST CULTURAL ZONE</text>
+              <text x="345" y="632" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="800" letter-spacing="1.2" opacity="0.55">SOUTHERN STUDENT ZONE</text>
+
+              <!-- Campus Scenic Eco-Lake (Between Central Hill & Southern Student Zone) -->
+              <path d="M 335,418 C 365,398 415,405 425,432 C 435,458 385,475 352,462 C 318,448 308,435 335,418 Z" fill="#38BDF8" opacity="0.78" stroke="#0284C7" stroke-width="1.5" />
+
+              <!-- Campus Tropical Greenery Clusters -->
+              <g fill="#16A34A" opacity="0.62">
+                <circle cx="465" cy="105" r="10" /><circle cx="480" cy="112" r="8" />
+                <circle cx="695" cy="165" r="11" /><circle cx="712" cy="175" r="9" />
+                <circle cx="845" cy="425" r="11" /><circle cx="860" cy="435" r="9" />
+                <circle cx="245" cy="475" r="11" /><circle cx="262" cy="485" r="9" />
+                <circle cx="515" cy="585" r="11" /><circle cx="532" cy="592" r="9" />
+              </g>
+
+              <!-- SOUTHEAST HIGHWAY: Jalan UMS -->
+              <path d="M 975,260 L 765,695" fill="none" stroke="#475569" stroke-width="20" stroke-linecap="round" />
+              <path d="M 975,260 L 765,695" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="10 10" />
+              <text x="898" y="485" fill="#1E293B" font-size="11" font-weight="800" letter-spacing="1.6" transform="rotate(-64 898,485)">JALAN UMS (SOUTHEAST)</text>
+
+              <!-- Internal Campus Road Network -->
+              <!-- Road casing -->
+              <g fill="none" stroke="#94A3B8" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Southeast Main Gate Entrance Road past Masjid UMS to Central Core -->
+                <path d="M 852,605 L 750,560 L 620,425 L 525,365" />
+                <!-- Central Academic Core to Dewan Canselor Central Hill -->
+                <path d="M 525,365 L 415,265" />
+                <!-- Coastal Road from Central Hill Northwest to ODEC Beach -->
+                <path d="M 415,265 L 285,230 L 205,205" />
+                <!-- Northern Loop to FKI & East Cultural Zone (Galeri Azman Hashim) -->
+                <path d="M 415,265 L 565,135 L 735,200 L 805,310 L 620,425" />
+                <!-- Southern Loop to Sports Complex -->
+                <path d="M 525,365 L 465,495 L 345,555" />
+              </g>
+              <!-- Road inner surface -->
+              <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 852,605 L 750,560 L 620,425 L 525,365" />
+                <path d="M 525,365 L 415,265" />
+                <path d="M 415,265 L 285,230 L 205,205" />
+                <path d="M 415,265 L 565,135 L 735,200 L 805,310 L 620,425" />
+                <path d="M 525,365 L 465,495 L 345,555" />
+              </g>
+
+              <!-- UMS Main Gate (Pintu Utama) Landmark on Southeast off Jalan UMS -->
+              <g transform="translate(855, 605)">
+                <rect x="-16" y="-13" width="32" height="26" rx="6" fill="#0F2C59" stroke="#F59E0B" stroke-width="2" />
+                <text x="0" y="3.5" text-anchor="middle" fill="#F59E0B" font-size="8.5" font-weight="800">GATE</text>
+                <text x="0" y="25" text-anchor="middle" fill="#0F172A" font-size="9.5" font-weight="800">Main Gate</text>
+              </g>
+
+              <!-- Dynamic Interactive Building Nodes Container (Rendered by JS) -->
+              <g id="campus-buildings-layer"></g>
+            </g>
+          </svg>
+
+          <!-- Stationary North Compass HUD (Pinned to top-right of map frame outside zoom/pan layer) -->
+          <div
+            class="absolute top-3 right-3 z-20 pointer-events-none w-11 h-11 rounded-full bg-white/95 backdrop-blur-md shadow-md border border-slate-200/90 flex flex-col items-center justify-center select-none"
+            aria-label="Compass pointing North"
+            title="Map Orientation: North Up"
+          >
+            <span class="text-[9px] font-black leading-none text-rose-600 tracking-tighter">N</span>
+            <svg class="w-4 h-4 mt-0.5" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="12,2 16,12 12,9.5 8,12" fill="#EF4444" />
+              <polygon points="12,22 16,12 12,14.5 8,12" fill="#64748B" />
+              <circle cx="12" cy="12" r="1.5" fill="#0F172A" />
+            </svg>
+          </div>
+
+          <!-- Floating Selected Building Pill (Top Left of Map, spaced clear of top-right compass HUD) -->
+          <div id="map-status-overlay" class="absolute top-3 left-3 right-16 sm:right-20 z-10 pointer-events-none flex flex-wrap items-center gap-2">
+            <div class="pointer-events-auto bg-white/95 backdrop-blur-md px-3 sm:px-3.5 py-2 rounded-xl shadow-md border border-slate-200/90 flex items-center gap-2 max-w-full">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span id="map-active-label" class="text-xs sm:text-sm font-bold text-slate-800 truncate">All 8 Venues • 16 Events</span>
+              <button id="clear-building-filter-btn" type="button" class="hidden shrink-0 text-xs font-bold text-ums-pink hover:underline ml-1">Show All</button>
+            </div>
+          </div>
+
+          <!-- Floating Zoom & Pan Controls (Bottom Right of Map) -->
+          <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-lg border border-slate-200">
+            <button id="zoom-in-btn" type="button" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg transition" title="Zoom In" aria-label="Zoom In">+</button>
+            <button id="zoom-out-btn" type="button" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 font-bold text-lg transition" title="Zoom Out" aria-label="Zoom Out">−</button>
+            <div class="h-px bg-slate-200 mx-1"></div>
+            <button id="reset-map-btn" type="button" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition" title="Reset Map View" aria-label="Reset Map View">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Building Selector Strip -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Quick Jump to UMS Venue (8 Buildings)</span>
+            <span class="text-[11px] text-slate-400">Swipe →</span>
+          </div>
+          <div id="building-quick-pills" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (5 cols on desktop): Event Listings -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col lg:h-[752px]">
+        <!-- Venue / Listings Header -->
+        <div id="listings-header" class="p-4 sm:p-5 bg-gradient-to-r from-ums-navy to-ums-blue text-white shrink-0">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="venue-code-badge" class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase rounded bg-amber-400 text-ums-navy">ALL 8 VENUES</span>
+                <span id="venue-event-count" class="text-xs font-semibold text-amber-200">16 Events Showing</span>
+              </div>
+              <h2 id="venue-title" class="text-lg sm:text-xl font-extrabold mt-1.5 tracking-tight">All Campus Events</h2>
+              <p id="venue-subtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5 line-clamp-2">Browse upcoming shows, tournaments, workshops, and exhibitions across Universiti Malaysia Sabah.</p>
+            </div>
+            <button
+              id="header-reset-venue-btn"
+              type="button"
+              class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold text-white border border-white/20 transition"
+            >
+              Show All 8 Venues
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Event Cards Container -->
+        <div id="event-listings" class="p-4 sm:p-5 space-y-5 overflow-y-auto flex-1 custom-scrollbar bg-slate-50/60">
+          <!-- Event cards rendered dynamically by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 1-Click & Custom Sample ID Registration Modal -->
+  <div id="registration-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <!-- Modal Top Bar -->
+      <div class="bg-ums-navy text-white px-4 sm:px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 class="font-bold text-sm sm:text-base">UMS Student Event Pass Registration</h3>
+        </div>
+        <button id="close-reg-modal-btn" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Full-Width 16:9 Illustrated Event Banner in Modal -->
+      <div id="reg-event-banner" class="w-full aspect-video bg-slate-900 overflow-hidden border-b border-slate-200">
+        <!-- Populated with full-width 16:9 SVG banner by JS -->
+      </div>
+
+      <!-- Sample Student Switcher & Optional Custom Sample ID Validator -->
+      <div class="p-4 sm:p-5 space-y-4">
+        <input type="hidden" id="reg-event-id" />
+
+        <!-- Mode Switcher Tabs: Sample Student 1-Click vs Test Custom Sample ID -->
+        <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button
+            type="button"
+            id="mode-sample-btn"
+            class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-ums-navy shadow-sm"
+          >
+            Sample UMS Profile (1-Click)
+          </button>
+          <button
+            type="button"
+            id="mode-custom-btn"
+            class="flex-1 py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900"
+          >
+            Test Custom Sample ID
+          </button>
+        </div>
+
+        <!-- PANEL A: Sample Profile Selector (True 1-Click) -->
+        <div id="sample-profile-panel" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Select Sample UMS Student</span>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Sample Data Only</span>
+          </div>
+          <div id="modal-sample-profiles" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-0.5">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="pt-2 flex items-center justify-end gap-2.5">
+            <button type="button" id="cancel-reg-btn-sample" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+            <button
+              type="button"
+              id="confirm-sample-oneclick-btn"
+              class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-ums-blue hover:bg-ums-navy text-white shadow-md shadow-ums-blue/20 transition active:scale-95 flex items-center gap-2"
+            >
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+              <span id="confirm-sample-btn-label">1-Click Register Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL B: Optional Test Custom Sample ID (Strict 10-Char Uppercase UMS Matric Validation) -->
+        <form id="custom-sample-form" class="hidden space-y-3.5" novalidate>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 font-medium">
+            Demo sandbox only — do not enter real personal data. Strictly validates the 10-character UMS matric format (2 uppercase letters + 8 digits, e.g. <span class="font-mono font-bold">BI24110393</span>).
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="custom-sample-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Sample Display Name</label>
+              <input
+                id="custom-sample-name"
+                type="text"
+                value="Hafiz Zulkifli"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ums-blue"
+              />
+            </div>
+            <div>
+              <label for="custom-sample-faculty" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">UMS Faculty</label>
+              <select
+                id="custom-sample-faculty"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ums-blue"
+              >
+                <option value="FKI">FKI (Computing & Informatics)</option>
+                <option value="FSSA">FSSA (Science & Nat. Res.)</option>
+                <option value="FPEP">FPEP (Business & Economics)</option>
+                <option value="FKJ">FKJ (Engineering)</option>
+                <option value="FSSK">FSSK (Social Sciences)</option>
+                <option value="FPSK">FPSK (Medicine & Health)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="custom-matric-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">UMS Matric Number (10 Characters)</label>
+              <span id="matric-char-counter" class="text-[11px] font-mono font-bold text-slate-400">0/10</span>
+            </div>
+            <input
+              id="custom-matric-input"
+              type="text"
+              maxlength="10"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. BI24110393"
+              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-ums-blue"
+            />
+            <!-- Inline Validation Error / Success Message -->
+            <p id="matric-validation-msg" class="mt-1.5 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+              <span>Enter a 10-character UMS Matric ID: 2 uppercase letters followed by 8 digits (e.g. BI24110393).</span>
+            </p>
+          </div>
+
+          <div class="pt-1 flex items-center justify-end gap-2.5">
+            <button type="button" id="cancel-reg-btn-custom" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+            <button
+              type="submit"
+              id="confirm-custom-submit-btn"
+              disabled
+              class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-ums-blue text-white shadow-md transition disabled:opacity-45 disabled:cursor-not-allowed enabled:hover:bg-ums-navy enabled:active:scale-95"
+            >
+              Confirm Sample E-Pass
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Passes Modal (Digital E-Pass Wallet — Strictly Scoped to Active Student) -->
+  <div id="passes-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-sm">
+    <div class="bg-slate-100 rounded-2xl max-w-lg w-full max-h-[85vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="bg-ums-navy text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 1 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 1 1 0-4V7a2 2 0 0 0-2-2H5Z" />
+          </svg>
+          <div class="min-w-0">
+            <h3 class="font-bold text-base">My UMS Event E-Passes</h3>
+            <p id="passes-modal-subtitle" class="text-[11px] text-amber-300 font-medium truncate">Aina Sofea • BI24110123 (FKI)</p>
+          </div>
+        </div>
+        <button id="close-passes-modal-btn" type="button" class="text-slate-300 hover:text-white p-1 rounded-lg shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="passes-list-container" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1 custom-scrollbar">
+        <!-- Active student's registered ticket cards rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Intrusive Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 w-[92%] max-w-md">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toast-message" class="truncate">Registered successfully!</span>
+      </div>
+      <button id="toast-view-pass-btn" type="button" class="pointer-events-auto shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-ums-navy text-xs font-extrabold hover:bg-amber-300 transition">
+        View Pass
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Sample UMS Student Profiles (No real personal data collected)
+     */
+    const SAMPLE_STUDENTS = [
+      {
+        id: 'sample-1',
+        name: 'Aina Sofea',
+        matricNo: 'BI24110123',
+        faculty: 'FKI',
+        label: 'Aina Sofea — BI24110123 • FKI'
+      },
+      {
+        id: 'sample-2',
+        name: 'Nurul Izzah',
+        matricNo: 'BA24110289',
+        faculty: 'FPEP',
+        label: 'Nurul Izzah — BA24110289 • FPEP'
+      },
+      {
+        id: 'sample-3',
+        name: 'Danial Hakim',
+        matricNo: 'BS24110412',
+        faculty: 'FSSA',
+        label: 'Danial Hakim — BS24110412 • FSSA'
+      }
+    ];
+
+    /**
+     * Accurate Universiti Malaysia Sabah (Kota Kinabalu) Campus Buildings (8 Venues)
+     */
+    const CAMPUS_BUILDINGS = [
+      {
+        id: 'dewan-canselor',
+        code: 'DC-UMS',
+        name: 'Dewan Canselor',
+        shortName: 'Dewan Canselor',
+        x: 415,
+        y: 265,
+        color: '#BE185D',
+        roofAccent: '#FBCFE8',
+        shapeType: 'octagonal',
+        description: 'Situated on the Central Hill of UMS, hosting major concerts, cultural festivals, expos, and university summits.'
+      },
+      {
+        id: 'library',
+        code: 'LIB-UMS',
+        name: 'Perpustakaan UMS (Library)',
+        shortName: 'Library',
+        x: 525,
+        y: 365,
+        color: '#1D4ED8',
+        roofAccent: '#BFDBFE',
+        shapeType: 'tiered',
+        description: 'Located in the Central Academic Core, featuring seminar rooms, archive galleries, and research study hubs.'
+      },
+      {
+        id: 'dkp',
+        code: 'DKP-CTR',
+        name: 'Dewan Kuliah Pusat (DKP Halls)',
+        shortName: 'DKP Halls',
+        x: 620,
+        y: 425,
+        color: '#7C3AED',
+        roofAccent: '#DDD6FE',
+        shapeType: 'modern',
+        description: 'Central Lecture Hall complex in the Central Academic Core for student debates, club forums, and academic talks.'
+      },
+      {
+        id: 'fki',
+        code: 'FKI-BLDG',
+        name: 'Fakulti Komputeran & Informatik (FKI)',
+        shortName: 'FKI',
+        x: 565,
+        y: 135,
+        color: '#4F46E5',
+        roofAccent: '#C7D2FE',
+        shapeType: 'modern',
+        description: 'Located in the Northern Academic Zone — hub for software engineering, AI bootcamps, hackathons, and VR showcases.'
+      },
+      {
+        id: 'galeri-azman',
+        code: 'GAH-ART',
+        name: 'Galeri Azman Hashim (Art Gallery)',
+        shortName: 'Art Gallery',
+        x: 805,
+        y: 310,
+        color: '#D97706',
+        roofAccent: '#FDE68A',
+        shapeType: 'pavilion',
+        description: 'Located on the East side of campus, celebrating Bornean heritage, fine arts, and student exhibitions.'
+      },
+      {
+        id: 'odec-beach',
+        code: 'ODEC-BAY',
+        name: 'ODEC Beachfront Pavilion',
+        shortName: 'ODEC Beach',
+        x: 205,
+        y: 205,
+        color: '#0284C7',
+        roofAccent: '#BAE6FD',
+        shapeType: 'coastal',
+        description: 'Along the northwest coast facing Sepanggar Bay & the South China Sea, ideal for sunset concerts and beach sports.'
+      },
+      {
+        id: 'kompleks-sukan',
+        code: 'SPT-UMS',
+        name: 'Kompleks Sukan UMS (Sports Complex)',
+        shortName: 'Sports Complex',
+        x: 345,
+        y: 555,
+        color: '#059669',
+        roofAccent: '#A7F3D0',
+        shapeType: 'stadium',
+        description: 'Located in the Southern Student Zone, featuring the main athletics stadium, indoor arena, and varsity courts.'
+      },
+      {
+        id: 'masjid-ums',
+        code: 'MSJ-UMS',
+        name: 'Masjid UMS & Dataran',
+        shortName: 'Masjid UMS',
+        x: 750,
+        y: 560,
+        color: '#DB2777',
+        roofAccent: '#FCE7F3',
+        shapeType: 'dome',
+        description: 'Iconic pink-domed mosque near the Southeast Main Gate off Jalan UMS, hosting calligraphy arts and architectural tours.'
+      }
+    ];
+
+    /**
+     * 16 Campus Events distributed cleanly across all 8 UMS Buildings (3+3+2+2+2+2+1+1 = 16)
+     */
+    const CAMPUS_EVENTS = [
+      {
+        id: 'evt-1',
+        buildingId: 'dewan-canselor',
+        title: 'Kinabalu Symphony & Gamelan Night',
+        category: 'Art',
+        date: 'Fri, 12 Dec 2026',
+        time: '8:00 PM – 10:30 PM',
+        room: 'Main Auditorium, Dewan Canselor',
+        organizer: 'UMS Cultural & Arts Centre',
+        seatsTotal: 400,
+        seatsTaken: 342,
+        bannerColors: ['#4C0519', '#9D174D', '#F59E0B'],
+        bannerTag: 'LIVE ORCHESTRA',
+        description: 'An enchanting evening blending traditional Sabah kulintangan rhythms with modern orchestral arrangements by UMS music students.'
+      },
+      {
+        id: 'evt-2',
+        buildingId: 'dewan-canselor',
+        title: 'Borneo Youth Innovation & Tech Expo 2026',
+        category: 'Exhibition',
+        date: 'Sat, 13 Dec 2026',
+        time: '9:00 AM – 5:00 PM',
+        room: 'Grand Foyer, Dewan Canselor',
+        organizer: 'UMS Student Representative Council (MPP)',
+        seatsTotal: 500,
+        seatsTaken: 410,
+        bannerColors: ['#091B36', '#1E3A8A', '#38BDF8'],
+        bannerTag: 'INNOVATION EXPO',
+        description: 'Explore 60+ student-built robotics, green energy prototypes, and Sabah startup booths with live product demos.'
+      },
+      {
+        id: 'evt-3',
+        buildingId: 'dewan-canselor',
+        title: 'Future Leaders & Sabah Career Summit',
+        category: 'Education',
+        date: 'Mon, 15 Dec 2026',
+        time: '10:00 AM – 4:00 PM',
+        room: 'Banquet Hall, Dewan Canselor',
+        organizer: 'UMS Career & Alumni Centre',
+        seatsTotal: 300,
+        seatsTaken: 215,
+        bannerColors: ['#0F172A', '#1D4ED8', '#38BDF8'],
+        bannerTag: 'CAREER SUMMIT',
+        description: 'Panel talks, resume clinics, and graduate trainee interviews with leading employers across Sabah and Malaysia.'
+      },
+      {
+        id: 'evt-4',
+        buildingId: 'kompleks-sukan',
+        title: 'SUKFA Athletics & Relay Championship',
+        category: 'Sports',
+        date: 'Sat, 13 Dec 2026',
+        time: '7:30 AM – 1:00 PM',
+        room: 'UMS Main Track Stadium',
+        organizer: 'Pusat Sukan UMS',
+        seatsTotal: 600,
+        seatsTaken: 488,
+        bannerColors: ['#022C22', '#047857', '#34D399'],
+        bannerTag: 'VARSITY FINALS',
+        description: 'Cheer for your faculty in the annual inter-faculty track and field finals featuring the 4x100m sprint showdown.'
+      },
+      {
+        id: 'evt-5',
+        buildingId: 'kompleks-sukan',
+        title: 'Sabah Varsity Badminton Open',
+        category: 'Sports',
+        date: 'Sun, 14 Dec 2026',
+        time: '9:00 AM – 6:00 PM',
+        room: 'Indoor Arena Court 1–6',
+        organizer: 'UMS Badminton Club',
+        seatsTotal: 250,
+        seatsTaken: 190,
+        bannerColors: ['#064E3B', '#059669', '#FACC15'],
+        bannerTag: 'TOURNAMENT',
+        description: 'Fast-paced singles and mixed doubles matches competing for the UMS Vice-Chancellor Challenge Trophy.'
+      },
+      {
+        id: 'evt-6',
+        buildingId: 'kompleks-sukan',
+        title: 'Midnight Neon 5KM Campus Fun Run',
+        category: 'Sports',
+        date: 'Fri, 19 Dec 2026',
+        time: '8:30 PM – 11:00 PM',
+        room: 'Stadium Plaza Starting Arch',
+        organizer: 'Kolej Kediaman Tun Mustapha',
+        seatsTotal: 450,
+        seatsTaken: 412,
+        bannerColors: ['#1E1B4B', '#0F766E', '#2DD4BF'],
+        bannerTag: 'NIGHT RUN',
+        description: 'Glow-in-the-dark 5KM campus loop with live DJ sets, hydration stations, and finisher medals for all UMS runners.'
+      },
+      {
+        id: 'evt-7',
+        buildingId: 'galeri-azman',
+        title: 'Rhythms of Sabah: Indigenous Textile & Beadwork',
+        category: 'Exhibition',
+        date: 'Thu, 11 Dec – 20 Dec 2026',
+        time: '10:00 AM – 4:30 PM',
+        room: 'Main Exhibition Wing, Galeri Azman Hashim',
+        organizer: 'Academy of Arts & Creative Technology',
+        seatsTotal: 200,
+        seatsTaken: 124,
+        bannerColors: ['#451A03', '#B45309', '#FBBF24'],
+        bannerTag: 'HERITAGE ART',
+        description: 'Curated showcase of Rungus beadwork, Bajau woven fabrics, and contemporary Bornean visual storytelling.'
+      },
+      {
+        id: 'evt-8',
+        buildingId: 'galeri-azman',
+        title: 'Borneo Coral Reef Watercolor Workshop',
+        category: 'Art',
+        date: 'Sat, 13 Dec 2026',
+        time: '2:00 PM – 5:00 PM',
+        room: 'Studio B, Galeri Azman Hashim',
+        organizer: 'UMS Fine Arts Society',
+        seatsTotal: 45,
+        seatsTaken: 39,
+        bannerColors: ['#500724', '#BE185D', '#F472B6'],
+        bannerTag: 'STUDIO WORKSHOP',
+        description: 'Hands-on botanical and marine watercolor session inspired by Tunku Abdul Rahman Marine Park reefs. Materials provided.'
+      },
+      {
+        id: 'evt-9',
+        buildingId: 'fki',
+        title: 'Sabah AI & Cloud Computing Bootcamp',
+        category: 'Education',
+        date: 'Sat, 13 Dec 2026',
+        time: '9:00 AM – 4:00 PM',
+        room: 'Makmal Komputer 3, FKI',
+        organizer: 'Google Developer Group on Campus UMS',
+        seatsTotal: 80,
+        seatsTaken: 74,
+        bannerColors: ['#0C4A6E', '#0284C7', '#7DD3FC'],
+        bannerTag: 'TECH BOOTCAMP',
+        description: 'Build and deploy generative AI web apps in a full-day guided coding lab open to students from all faculties.'
+      },
+      {
+        id: 'evt-10',
+        buildingId: 'fki',
+        title: 'Indie Game Dev & Interactive VR Showcase',
+        category: 'Exhibition',
+        date: 'Tue, 16 Dec 2026',
+        time: '11:00 AM – 4:00 PM',
+        room: 'FKI Atrium & Innovation Lab',
+        organizer: 'FKI Multimedia & Game Dev Club',
+        seatsTotal: 180,
+        seatsTaken: 132,
+        bannerColors: ['#312E81', '#D97706', '#FDE047'],
+        bannerTag: 'PLAYABLE DEMO',
+        description: 'Playtest 18 original games and virtual reality experiences created by final-year FKI multimedia students.'
+      },
+      {
+        id: 'evt-11',
+        buildingId: 'library',
+        title: 'Postgraduate Thesis & Data Visualization Clinic',
+        category: 'Education',
+        date: 'Thu, 11 Dec 2026',
+        time: '2:30 PM – 4:30 PM',
+        room: 'Bilik Seminar 1, Perpustakaan UMS',
+        organizer: 'UMS Library Research Support Unit',
+        seatsTotal: 60,
+        seatsTaken: 44,
+        bannerColors: ['#0F172A', '#0369A1', '#38BDF8'],
+        bannerTag: 'ACADEMIC SKILL',
+        description: 'Master reference management, literature mapping, and publication-grade charts for final year projects and theses.'
+      },
+      {
+        id: 'evt-12',
+        buildingId: 'library',
+        title: 'Rare North Borneo Maps & Archival Display',
+        category: 'Exhibition',
+        date: 'Mon, 15 Dec – 22 Dec 2026',
+        time: '9:00 AM – 5:00 PM',
+        room: 'Borneo Special Collection Gallery, Level 2',
+        organizer: 'UMS Archival & Heritage Unit',
+        seatsTotal: 150,
+        seatsTaken: 89,
+        bannerColors: ['#431407', '#92400E', '#FCD34D'],
+        bannerTag: 'ARCHIVE GALLERY',
+        description: 'Inspect historical cartography of Sabah, early Mount Kinabalu expedition journals, and rare botanical plates.'
+      },
+      {
+        id: 'evt-13',
+        buildingId: 'odec-beach',
+        title: 'Sunset Acoustic & Spoken Poetry By Sepanggar Bay',
+        category: 'Art',
+        date: 'Sat, 13 Dec 2026',
+        time: '5:15 PM – 7:30 PM',
+        room: 'ODEC Beachfront Amphitheatre',
+        organizer: 'UMS Acoustic & Literature Collective',
+        seatsTotal: 220,
+        seatsTaken: 196,
+        bannerColors: ['#7C2D12', '#DB2777', '#FDBA74'],
+        bannerTag: 'SUNSET LIVE',
+        description: 'Unwind by the South China Sea with indie acoustic performances and bilingual poetry as the sun sets over Sepanggar Bay.'
+      },
+      {
+        id: 'evt-14',
+        buildingId: 'odec-beach',
+        title: 'UMS Coastal Beach Volleyball Cup',
+        category: 'Sports',
+        date: 'Sun, 14 Dec 2026',
+        time: '8:00 AM – 12:30 PM',
+        room: 'ODEC Sand Courts 1 & 2',
+        organizer: 'UMS Outdoor Recreation Club',
+        seatsTotal: 120,
+        seatsTaken: 98,
+        bannerColors: ['#065F46', '#0284C7', '#6EE7B7'],
+        bannerTag: 'BEACH CUP',
+        description: '4-on-4 sand volleyball showdown right on the northwest UMS shoreline with refreshments and coastal sea breeze.'
+      },
+      {
+        id: 'evt-15',
+        buildingId: 'dkp',
+        title: 'Borneo Inter-Varsity Public Speaking Forum',
+        category: 'Education',
+        date: 'Wed, 17 Dec 2026',
+        time: '2:00 PM – 5:30 PM',
+        room: 'Dewan Kuliah Pusat 2 (DKP 2)',
+        organizer: 'UMS Debate & Oratory Society',
+        seatsTotal: 160,
+        seatsTaken: 118,
+        bannerColors: ['#1E1B4B', '#2563EB', '#93C5FD'],
+        bannerTag: 'ORATORY FORUM',
+        description: 'Persuasive speeches and policy debates tackling sustainable eco-tourism and digital connectivity in rural Sabah.'
+      },
+      {
+        id: 'evt-16',
+        buildingId: 'masjid-ums',
+        title: 'Islamic Calligraphy & Pink Mosque Architecture Tour',
+        category: 'Art',
+        date: 'Fri, 18 Dec 2026',
+        time: '3:00 PM – 5:00 PM',
+        room: 'Dataran & Exhibition Corridor, Masjid UMS',
+        organizer: 'Pusat Islam UMS',
+        seatsTotal: 100,
+        seatsTaken: 72,
+        bannerColors: ['#701A75', '#DB2777', '#F9A8D4'],
+        bannerTag: 'CALLIGRAPHY & ART',
+        description: 'Live khat calligraphy demonstrations paired with a guided architectural walk around UMS’s iconic pink mosque.'
+      }
+    ];
+
+    const CATEGORY_STYLES = {
+      All: {
+        pillActive: 'bg-amber-400 text-ums-navy border-amber-400',
+        pillInactive: 'bg-white/10 text-white border-white/15 hover:bg-white/20',
+        badge: 'bg-slate-800 text-white'
+      },
+      Sports: {
+        pillActive: 'bg-emerald-500 text-white border-emerald-400',
+        pillInactive: 'bg-white/10 text-emerald-200 border-white/15 hover:bg-white/20',
+        badge: 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+      },
+      Art: {
+        pillActive: 'bg-pink-600 text-white border-pink-400',
+        pillInactive: 'bg-white/10 text-pink-200 border-white/15 hover:bg-white/20',
+        badge: 'bg-pink-100 text-pink-900 border border-pink-300'
+      },
+      Education: {
+        pillActive: 'bg-sky-500 text-white border-sky-300',
+        pillInactive: 'bg-white/10 text-sky-200 border-white/15 hover:bg-white/20',
+        badge: 'bg-sky-100 text-sky-900 border border-sky-300'
+      },
+      Exhibition: {
+        pillActive: 'bg-amber-500 text-ums-navy border-amber-300',
+        pillInactive: 'bg-white/10 text-amber-200 border-white/15 hover:bg-white/20',
+        badge: 'bg-amber-100 text-amber-950 border border-amber-300'
+      }
+    };
+
+    // Application State
+    const state = {
+      selectedBuildingId: null, // null means show all 8 buildings
+      selectedCategory: 'All',
+      searchQuery: '',
+      sampleStudents: [...SAMPLE_STUDENTS],
+      activeSampleStudentId: SAMPLE_STUDENTS[0].id,
+      modalMode: 'sample', // 'sample' | 'custom'
+      registrations: [
+        {
+          eventId: 'evt-1',
+          studentName: SAMPLE_STUDENTS[0].name,
+          matricNo: SAMPLE_STUDENTS[0].matricNo,
+          faculty: SAMPLE_STUDENTS[0].faculty,
+          passCode: 'UMS-FKI-8841'
+        }
+      ],
+      mapTransform: {
+        x: 0,
+        y: 0,
+        scale: 1
+      },
+      isDragging: false,
+      dragStart: { x: 0, y: 0 },
+      hasDraggedDistance: 0,
+      isPinching: false,
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      pinchStartTransform: { x: 0, y: 0 },
+      pinchMidSVG: { x: 500, y: 360 }
+    };
+
+    // DOM References
+    const headerStudentSelectEl = document.getElementById('header-student-select');
+    const categoryFiltersEl = document.getElementById('category-filters');
+    const buildingsLayerEl = document.getElementById('campus-buildings-layer');
+    const buildingQuickPillsEl = document.getElementById('building-quick-pills');
+    const eventListingsEl = document.getElementById('event-listings');
+    const venueTitleEl = document.getElementById('venue-title');
+    const venueSubtitleEl = document.getElementById('venue-subtitle');
+    const venueCodeBadgeEl = document.getElementById('venue-code-badge');
+    const venueEventCountEl = document.getElementById('venue-event-count');
+    const headerResetVenueBtn = document.getElementById('header-reset-venue-btn');
+    const showAllBuildingsBtn = document.getElementById('show-all-buildings-btn');
+    const mapActiveLabelEl = document.getElementById('map-active-label');
+    const clearBuildingFilterBtn = document.getElementById('clear-building-filter-btn');
+    const passesCountBadgeEl = document.getElementById('passes-count-badge');
+    const searchInputEl = document.getElementById('search-input');
+    const clearSearchBtnEl = document.getElementById('clear-search-btn');
+
+    // Modal DOM References
+    const regModalEl = document.getElementById('registration-modal');
+    const regEventBannerEl = document.getElementById('reg-event-banner');
+    const modeSampleBtn = document.getElementById('mode-sample-btn');
+    const modeCustomBtn = document.getElementById('mode-custom-btn');
+    const sampleProfilePanel = document.getElementById('sample-profile-panel');
+    const modalSampleProfilesEl = document.getElementById('modal-sample-profiles');
+    const confirmSampleOneClickBtn = document.getElementById('confirm-sample-oneclick-btn');
+    const confirmSampleBtnLabel = document.getElementById('confirm-sample-btn-label');
+    const customSampleForm = document.getElementById('custom-sample-form');
+    const customMatricInput = document.getElementById('custom-matric-input');
+    const matricCharCounter = document.getElementById('matric-char-counter');
+    const matricValidationMsg = document.getElementById('matric-validation-msg');
+    const confirmCustomSubmitBtn = document.getElementById('confirm-custom-submit-btn');
+
+    const passesModalEl = document.getElementById('passes-modal');
+    const passesModalSubtitleEl = document.getElementById('passes-modal-subtitle');
+    const passesListContainerEl = document.getElementById('passes-list-container');
+
+    /**
+     * Get currently selected sample student object
+     */
+    function getActiveSampleStudent() {
+      return state.sampleStudents.find(s => s.id === state.activeSampleStudentId) || state.sampleStudents[0];
+    }
+
+    /**
+     * Strictly scope registrations to the currently active student's matric ID
+     */
+    function getActiveStudentRegistrations() {
+      const activeStudent = getActiveSampleStudent();
+      return state.registrations.filter(r => r.matricNo === activeStudent.matricNo);
+    }
+
+    /**
+     * Populate Sample Student Switcher in Header
+     */
+    function renderHeaderStudentSwitcher() {
+      headerStudentSelectEl.innerHTML = state.sampleStudents.map(student => `
+        <option value="${student.id}" class="text-slate-900 bg-white" ${student.id === state.activeSampleStudentId ? 'selected' : ''}>
+          ${student.label}
+        </option>
+      `).join('');
+    }
+
+    headerStudentSelectEl.addEventListener('change', (e) => {
+      state.activeSampleStudentId = e.target.value;
+      const activeStudent = getActiveSampleStudent();
+      updatePassesBadge();
+      renderEventListings();
+      showToast(`Switched to ${activeStudent.name} (${activeStudent.matricNo})`, false);
+    });
+
+    /**
+     * Filter events by Category and Search Query
+     */
+    function getCategoryAndSearchFilteredEvents() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return CAMPUS_EVENTS.filter(evt => {
+        const matchesCategory = state.selectedCategory === 'All' || evt.category === state.selectedCategory;
+        if (!matchesCategory) return false;
+        if (!q) return true;
+        const building = CAMPUS_BUILDINGS.find(b => b.id === evt.buildingId);
+        return (
+          evt.title.toLowerCase().includes(q) ||
+          evt.category.toLowerCase().includes(q) ||
+          evt.organizer.toLowerCase().includes(q) ||
+          evt.description.toLowerCase().includes(q) ||
+          (building && building.name.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    /**
+     * Filter events additionally by selected building
+     */
+    function getDisplayedEvents() {
+      const baseFiltered = getCategoryAndSearchFilteredEvents();
+      if (!state.selectedBuildingId) return baseFiltered;
+      return baseFiltered.filter(evt => evt.buildingId === state.selectedBuildingId);
+    }
+
+    /**
+     * Render Category Filter Pills
+     */
+    function renderCategoryFilters() {
+      const categories = ['All', 'Sports', 'Art', 'Education', 'Exhibition'];
+      categoryFiltersEl.innerHTML = categories.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        const count = cat === 'All'
+          ? CAMPUS_EVENTS.length
+          : CAMPUS_EVENTS.filter(e => e.category === cat).length;
+        const styleClass = isActive ? CATEGORY_STYLES[cat].pillActive : CATEGORY_STYLES[cat].pillInactive;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="category-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${styleClass}"
+          >
+            <span>${cat}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-black/15' : 'bg-white/10'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.category-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.getAttribute('data-category');
+          renderAll();
+        });
+      });
+    }
+
+    /**
+     * Architectural SVG Footprint for each UMS Landmark Building
+     */
+    function getBuildingArchitectureSVG(building, isSelected) {
+      const stroke = isSelected ? '#F59E0B' : '#FFFFFF';
+      const strokeW = isSelected ? '3' : '2';
+      switch (building.shapeType) {
+        case 'octagonal': // Dewan Canselor
+          return `
+            <polygon points="-26,-10 -12,-24 12,-24 26,-10 26,12 12,24 -12,24 -26,12" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <polygon points="-16,-6 -7,-15 7,-15 16,-6 16,7 7,15 -7,15 -16,7" fill="${building.roofAccent}" opacity="0.6" />
+          `;
+        case 'stadium': // Kompleks Sukan
+          return `
+            <rect x="-32" y="-20" width="64" height="40" rx="20" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <rect x="-21" y="-11" width="42" height="22" rx="11" fill="#DCFCE7" stroke="#FFFFFF" stroke-width="1.5" />
+          `;
+        case 'dome': // Masjid UMS
+          return `
+            <rect x="-24" y="-18" width="48" height="36" rx="8" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <circle cx="0" cy="0" r="13" fill="${building.roofAccent}" stroke="${building.color}" stroke-width="2" />
+            <circle cx="0" cy="0" r="4" fill="${building.color}" />
+          `;
+        case 'tiered': // Perpustakaan UMS
+          return `
+            <rect x="-28" y="-18" width="56" height="36" rx="6" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <rect x="-20" y="-11" width="40" height="22" rx="3" fill="${building.roofAccent}" opacity="0.72" />
+            <line x1="-20" y1="0" x2="20" y2="0" stroke="${building.color}" stroke-width="2" />
+          `;
+        case 'coastal': // ODEC Beach Pavilion
+          return `
+            <path d="M -26,10 L 0,-22 L 26,10 Z" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round" />
+            <rect x="-18" y="8" width="36" height="10" rx="3" fill="${building.roofAccent}" />
+          `;
+        default: // FKI, Galeri Azman Hashim, DKP
+          return `
+            <rect x="-26" y="-18" width="52" height="36" rx="8" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <rect x="-17" y="-10" width="14" height="20" rx="2" fill="${building.roofAccent}" opacity="0.82" />
+            <rect x="3" y="-10" width="14" height="20" rx="2" fill="${building.roofAccent}" opacity="0.58" />
+          `;
+      }
+    }
+
+    /**
+     * Render Interactive Buildings + Event Count Badges onto the SVG Map
+     */
+    function renderCampusMapBuildings() {
+      const matchingEvents = getCategoryAndSearchFilteredEvents();
+      const totalVenues = CAMPUS_BUILDINGS.length;
+      const totalMatchingEvents = matchingEvents.length;
+
+      // Consistent, unambiguous button label: "All 8 Venues (16 Events)"
+      showAllBuildingsBtn.textContent = `All ${totalVenues} Venues (${totalMatchingEvents} ${totalMatchingEvents === 1 ? 'Event' : 'Events'})`;
+
+      buildingsLayerEl.innerHTML = CAMPUS_BUILDINGS.map(b => {
+        const count = matchingEvents.filter(e => e.buildingId === b.id).length;
+        const isSelected = state.selectedBuildingId === b.id;
+        const isDimmed = count === 0 && !isSelected;
+
+        return `
+          <g
+            class="building-node"
+            data-building-id="${b.id}"
+            transform="translate(${b.x}, ${b.y})"
+            opacity="${isDimmed ? '0.45' : '1'}"
+            role="button"
+            tabindex="0"
+            aria-label="${b.name}, ${count} events"
+          >
+            ${isSelected ? `<circle cx="0" cy="0" r="36" fill="#F59E0B" opacity="0.35" class="pulse-ring" />` : ''}
+            ${isSelected ? `<circle cx="0" cy="0" r="35" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 3" />` : ''}
+
+            <g class="building-shape" filter="url(#buildingShadow)">
+              ${getBuildingArchitectureSVG(b, isSelected)}
+            </g>
+
+            <!-- Building Name Pill Label -->
+            <g transform="translate(0, 34)">
+              <rect
+                x="${-(b.shortName.length * 3.8 + 12)}"
+                y="-10"
+                width="${b.shortName.length * 7.6 + 24}"
+                height="20"
+                rx="10"
+                fill="${isSelected ? '#0F2C59' : '#FFFFFF'}"
+                stroke="${isSelected ? '#F59E0B' : '#CBD5E1'}"
+                stroke-width="1.5"
+              />
+              <text
+                x="0"
+                y="3.5"
+                text-anchor="middle"
+                font-size="10.5"
+                font-weight="700"
+                fill="${isSelected ? '#FFFFFF' : '#1E293B'}"
+              >${b.shortName}</text>
+            </g>
+
+            <!-- Event Count Badge -->
+            <g transform="translate(24, -22)" filter="url(#badgeShadow)">
+              <circle
+                cx="0"
+                cy="0"
+                r="13"
+                fill="${count > 0 ? (isSelected ? '#F59E0B' : '#EF4444') : '#64748B'}"
+                stroke="#FFFFFF"
+                stroke-width="2.2"
+              />
+              <text
+                x="0"
+                y="4"
+                text-anchor="middle"
+                font-size="11"
+                font-weight="800"
+                fill="${count > 0 && isSelected ? '#091B36' : '#FFFFFF'}"
+              >${count}</text>
+            </g>
+          </g>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.building-node').forEach(node => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.hasDraggedDistance > 8) return;
+          const bId = node.getAttribute('data-building-id');
+          selectBuilding(bId);
+        });
+      });
+
+      // Quick Jump Building Pills
+      buildingQuickPillsEl.innerHTML = CAMPUS_BUILDINGS.map(b => {
+        const count = matchingEvents.filter(e => e.buildingId === b.id).length;
+        const isSelected = state.selectedBuildingId === b.id;
+        return `
+          <button
+            type="button"
+            data-building-id="${b.id}"
+            class="quick-building-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-2 ${
+              isSelected
+                ? 'bg-ums-navy text-white border-ums-navy shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-ums-blue hover:bg-slate-50'
+            }"
+          >
+            <span class="w-2 h-2 rounded-full" style="background-color: ${b.color}"></span>
+            <span>${b.shortName}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              isSelected ? 'bg-amber-400 text-ums-navy' : 'bg-slate-100 text-slate-600'
+            }">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.quick-building-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bId = btn.getAttribute('data-building-id');
+          selectBuilding(bId, true);
+        });
+      });
+    }
+
+    /**
+     * Select or toggle a building on the map
+     */
+    function selectBuilding(buildingId, focusOnMap = false) {
+      if (state.selectedBuildingId === buildingId) {
+        state.selectedBuildingId = null;
+      } else {
+        state.selectedBuildingId = buildingId;
+        if (focusOnMap) {
+          const b = CAMPUS_BUILDINGS.find(item => item.id === buildingId);
+          if (b) {
+            state.mapTransform.scale = 1.15;
+            state.mapTransform.x = 500 - b.x * 1.15;
+            state.mapTransform.y = 360 - b.y * 1.15;
+            applyMapTransform(true);
+          }
+        }
+      }
+      renderAll();
+    }
+
+    /**
+     * Generate High-Contrast 16:9 Illustrated SVG/Gradient Event Banner
+     * Used at the top of both Event Cards and the Registration Modal
+     */
+    function renderEventBannerSVG(evt, building) {
+      const [c1, c2, accent] = evt.bannerColors || ['#091B36', '#1E3A8A', '#F59E0B'];
+      const gradId = `grad-${evt.id}-${Math.random().toString(36).slice(2, 6)}`;
+
+      // Crisp category-specific vector emblem
+      let categoryIconSVG = '';
+      if (evt.category === 'Sports') {
+        categoryIconSVG = `
+          <g transform="translate(540, 88)">
+            <circle cx="0" cy="0" r="34" fill="rgba(255,255,255,0.14)" stroke="${accent}" stroke-width="2.5" />
+            <path d="M-12,-12 H12 V-4 C12,5 6,11 0,11 C-6,11 -12,5 -12,-4 Z M-12,-8 H-18 C-18,-2 -15,2 -11,3 M12,-8 H18 C18,-2 15,2 11,3 M0,11 V18 M-8,18 H8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      } else if (evt.category === 'Art') {
+        categoryIconSVG = `
+          <g transform="translate(540, 88)">
+            <circle cx="0" cy="0" r="34" fill="rgba(255,255,255,0.14)" stroke="${accent}" stroke-width="2.5" />
+            <path d="M0,-16 C10,-16 18,-8 18,1 C18,8 12,12 7,12 C4,12 3,14 4,17 C5,19 2,21 -1,21 C-11,21 -18,12 -18,1 C-18,-9 -10,-16 0,-16 Z" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+            <circle cx="-7" cy="-4" r="2.2" fill="${accent}" />
+            <circle cx="0" cy="-8" r="2.2" fill="#FFFFFF" />
+            <circle cx="8" cy="-4" r="2.2" fill="${accent}" />
+          </g>
+        `;
+      } else if (evt.category === 'Education') {
+        categoryIconSVG = `
+          <g transform="translate(540, 88)">
+            <circle cx="0" cy="0" r="34" fill="rgba(255,255,255,0.14)" stroke="${accent}" stroke-width="2.5" />
+            <polygon points="0,-15 20,-5 0,5 -20,-5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M-13,-1 V10 C-13,14 13,14 13,10 V-1 M20,-5 V9" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        `;
+      } else {
+        // Exhibition
+        categoryIconSVG = `
+          <g transform="translate(540, 88)">
+            <circle cx="0" cy="0" r="34" fill="rgba(255,255,255,0.14)" stroke="${accent}" stroke-width="2.5" />
+            <rect x="-16" y="-13" width="32" height="24" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+            <circle cx="-7" cy="-5" r="2.5" fill="${accent}" />
+            <path d="M-14,9 L-4,-1 L3,5 L9,-2 L14,9" fill="none" stroke="${accent}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      }
+
+      // Wrap title cleanly into up to 2 bold lines for maximum readability on 16:9 banner
+      const words = evt.title.split(' ');
+      let line1 = '';
+      let line2 = '';
+      for (const word of words) {
+        if ((line1 + ' ' + word).trim().length <= 28) {
+          line1 = (line1 + ' ' + word).trim();
+        } else {
+          line2 = (line2 + ' ' + word).trim();
+        }
+      }
+      if (line2.length > 31) {
+        line2 = line2.slice(0, 29) + '…';
+      }
+
+      return `
+        <svg viewBox="0 0 640 360" class="w-full h-full block" role="img" aria-label="${evt.title} Banner">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="65%" stop-color="${c2}" />
+              <stop offset="100%" stop-color="${c1}" />
+            </linearGradient>
+          </defs>
+
+          <!-- High-Contrast Gradient Backdrop -->
+          <rect width="640" height="360" fill="url(#${gradId})" />
+
+          <!-- Illustrated Sabah / Mount Kinabalu & Coastal Geometric Motifs -->
+          <path d="M0,360 L0,255 L110,195 L185,230 L275,155 L360,210 L450,175 L555,235 L640,190 L640,360 Z" fill="#FFFFFF" opacity="0.06" />
+          <path d="M0,360 L0,285 Q160,255 320,285 T640,275 L640,360 Z" fill="#000000" opacity="0.32" />
+          <circle cx="540" cy="88" r="88" fill="${accent}" opacity="0.10" />
+          <circle cx="540" cy="88" r="56" fill="${accent}" opacity="0.12" />
+
+          <!-- Bottom Dark Scrim for Guaranteed High-Contrast Typography -->
+          <rect x="0" y="155" width="640" height="205" fill="#000000" opacity="0.48" />
+
+          <!-- Top-Left Category & Event Tag Pills -->
+          <g transform="translate(28, 28)">
+            <rect x="0" y="0" width="${evt.category.length * 10 + 28}" height="32" rx="16" fill="${accent}" />
+            <text x="${(evt.category.length * 10 + 28) / 2}" y="21" text-anchor="middle" fill="#091B36" font-size="13" font-weight="900" letter-spacing="0.8">${evt.category.toUpperCase()}</text>
+
+            <rect x="${evt.category.length * 10 + 38}" y="0" width="${evt.bannerTag.length * 9.5 + 26}" height="32" rx="16" fill="rgba(9, 27, 54, 0.72)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" />
+            <text x="${evt.category.length * 10 + 38 + (evt.bannerTag.length * 9.5 + 26) / 2}" y="21" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" letter-spacing="0.9">${evt.bannerTag}</text>
+          </g>
+
+          <!-- Category Vector Emblem -->
+          ${categoryIconSVG}
+
+          <!-- Readable Event Title Typography -->
+          <text x="28" y="${line2 ? '234' : '264'}" fill="#FFFFFF" font-size="29" font-weight="900" letter-spacing="-0.4">${escapeXML(line1)}</text>
+          ${line2 ? `<text x="28" y="270" fill="#FFFFFF" font-size="29" font-weight="900" letter-spacing="-0.4">${escapeXML(line2)}</text>` : ''}
+
+          <!-- Bottom Venue & Date Strip -->
+          <line x1="28" y1="292" x2="612" y2="292" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          <text x="28" y="324" fill="${accent}" font-size="15" font-weight="800">${escapeXML(evt.date)}  •  ${escapeXML(evt.time)}</text>
+          <text x="612" y="324" text-anchor="end" fill="#E2E8F0" font-size="14" font-weight="700">${escapeXML(building ? building.shortName : 'UMS KK')}</text>
+        </svg>
+      `;
+    }
+
+    function escapeXML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Render Event Cards with Full-Width 16:9 Illustrated Banners & Per-Student Registration Isolation
+     */
+    function renderEventListings() {
+      const events = getDisplayedEvents();
+      const selectedBuilding = CAMPUS_BUILDINGS.find(b => b.id === state.selectedBuildingId);
+      const activeStudent = getActiveSampleStudent();
+
+      // Update Header Metadata consistently
+      if (selectedBuilding) {
+        venueCodeBadgeEl.textContent = selectedBuilding.code;
+        venueTitleEl.textContent = selectedBuilding.name;
+        venueSubtitleEl.textContent = selectedBuilding.description;
+        headerResetVenueBtn.classList.remove('hidden');
+        mapActiveLabelEl.textContent = `Selected: ${selectedBuilding.name} (${events.length} ${events.length === 1 ? 'Event' : 'Events'})`;
+        clearBuildingFilterBtn.classList.remove('hidden');
+      } else {
+        const totalVenues = CAMPUS_BUILDINGS.length;
+        venueCodeBadgeEl.textContent = `ALL ${totalVenues} VENUES`;
+        venueTitleEl.textContent = 'All Campus Events';
+        venueSubtitleEl.textContent = 'Click any building on the UMS map to filter by venue, or 1-Click Register using your active sample profile.';
+        headerResetVenueBtn.classList.add('hidden');
+        mapActiveLabelEl.textContent = `All ${totalVenues} Venues • ${events.length} ${events.length === 1 ? 'Event' : 'Events'}`;
+        clearBuildingFilterBtn.classList.add('hidden');
+      }
+
+      venueEventCountEl.textContent = `${events.length} ${events.length === 1 ? 'Event' : 'Events'} Showing`;
+
+      if (events.length === 0) {
+        eventListingsEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">No matching events found</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Try switching the category filter or viewing all 8 venues across Universiti Malaysia Sabah.</p>
+            <button type="button" id="empty-reset-btn" class="mt-4 px-4 py-2 rounded-xl bg-ums-blue text-white text-xs font-bold hover:bg-ums-navy transition">
+              Reset Filters
+            </button>
+          </div>
+        `;
+        const emptyResetBtn = document.getElementById('empty-reset-btn');
+        if (emptyResetBtn) {
+          emptyResetBtn.addEventListener('click', () => {
+            state.selectedBuildingId = null;
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtnEl.classList.add('hidden');
+            renderAll();
+          });
+        }
+        return;
+      }
+
+      eventListingsEl.innerHTML = events.map(evt => {
+        const building = CAMPUS_BUILDINGS.find(b => b.id === evt.buildingId);
+        // Strictly scoped to currently active student's matric ID
+        const existingPassForActiveStudent = state.registrations.find(
+          r => r.eventId === evt.id && r.matricNo === activeStudent.matricNo
+        );
+        const totalRegistrationsForEvent = state.registrations.filter(r => r.eventId === evt.id).length;
+        const seatsLeft = Math.max(0, evt.seatsTotal - evt.seatsTaken - totalRegistrationsForEvent);
+        const catBadgeClass = CATEGORY_STYLES[evt.category]?.badge || 'bg-slate-100 text-slate-800';
+
+        return `
+          <article class="group bg-white rounded-2xl border border-slate-200/95 shadow-sm hover:shadow-md hover:border-slate-300 transition overflow-hidden flex flex-col">
+            <!-- Full-Width 16:9 Illustrated Event Banner -->
+            <div class="w-full aspect-video bg-slate-900 overflow-hidden relative">
+              ${renderEventBannerSVG(evt, building)}
+            </div>
+
+            <!-- Event Card Content & 1-Click Registration Actions -->
+            <div class="p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${catBadgeClass}">
+                  ${evt.category}
+                </span>
+                <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-ums-pink shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                  </svg>
+                  <span>${building ? building.name : ''}</span>
+                </span>
+              </div>
+
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-base leading-snug">
+                  ${evt.title}
+                </h3>
+                <p class="text-xs font-medium text-slate-500 mt-1">
+                  ${evt.room} • Organized by ${evt.organizer}
+                </p>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                  ${evt.description}
+                </p>
+              </div>
+
+              <!-- Footer: Seats Info + True 1-Click Register & Custom Sample ID Option -->
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs">
+                  <span class="font-bold ${seatsLeft < 25 ? 'text-rose-600' : 'text-emerald-700'}">${seatsLeft} seats left</span>
+                  <span class="text-slate-400"> • Free UMS Entry</span>
+                </div>
+
+                <div class="flex items-center gap-2 ml-auto">
+                  <button
+                    type="button"
+                    data-open-modal-id="${evt.id}"
+                    class="open-modal-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-ums-navy hover:bg-slate-100 border border-slate-200 transition"
+                    title="Switch sample profile or test custom 10-character UMS Matric ID"
+                  >
+                    Options
+                  </button>
+
+                  ${
+                    existingPassForActiveStudent
+                      ? `<button
+                          type="button"
+                          class="view-pass-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition flex items-center gap-1.5"
+                        >
+                          <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                          </svg>
+                          <span class="font-mono">Registered (${activeStudent.matricNo})</span>
+                        </button>`
+                      : `<button
+                          type="button"
+                          data-oneclick-id="${evt.id}"
+                          class="oneclick-register-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-ums-blue hover:bg-ums-navy text-white shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span>1-Click Register</span>
+                        </button>`
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach Direct 1-Click Registration Listeners
+      document.querySelectorAll('.oneclick-register-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const eventId = btn.getAttribute('data-oneclick-id');
+          registerWithSampleStudent(eventId, getActiveSampleStudent());
+        });
+      });
+
+      // Attach Modal Options Listeners
+      document.querySelectorAll('.open-modal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const eventId = btn.getAttribute('data-open-modal-id');
+          openRegistrationModal(eventId);
+        });
+      });
+
+      // Attach View Pass Listeners
+      document.querySelectorAll('.view-pass-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPassesModal();
+        });
+      });
+    }
+
+    /**
+     * Perform Instant 1-Click Registration for a Sample Student Profile
+     */
+    function registerWithSampleStudent(eventId, student) {
+      const evt = CAMPUS_EVENTS.find(e => e.id === eventId);
+      if (!evt || !student) return;
+
+      // Ensure custom sample matric IDs are also added & selected in the active switcher
+      let existingProfile = state.sampleStudents.find(s => s.matricNo === student.matricNo);
+      if (!existingProfile) {
+        existingProfile = {
+          id: `custom-${student.matricNo}`,
+          name: student.name,
+          matricNo: student.matricNo,
+          faculty: student.faculty,
+          label: `${student.name} — ${student.matricNo} • ${student.faculty}`
+        };
+        state.sampleStudents.push(existingProfile);
+      }
+      state.activeSampleStudentId = existingProfile.id;
+      renderHeaderStudentSwitcher();
+
+      const alreadyExists = state.registrations.some(
+        r => r.eventId === eventId && r.matricNo === existingProfile.matricNo
+      );
+      if (alreadyExists) {
+        updatePassesBadge();
+        renderEventListings();
+        showToast(`${existingProfile.name} (${existingProfile.matricNo}) is already registered!`, true);
+        return;
+      }
+
+      const randomDigits = Math.floor(1000 + Math.random() * 9000);
+      const passCode = `UMS-${existingProfile.faculty}-${randomDigits}`;
+
+      state.registrations.unshift({
+        eventId,
+        studentName: existingProfile.name,
+        matricNo: existingProfile.matricNo,
+        faculty: existingProfile.faculty,
+        passCode
+      });
+
+      updatePassesBadge();
+      renderEventListings();
+      showToast(`E-Pass ${passCode} issued for ${existingProfile.name} (${existingProfile.matricNo})!`, true);
+    }
+
+    /**
+     * Update "My Passes" badge count strictly for the currently active student
+     */
+    function updatePassesBadge() {
+      passesCountBadgeEl.textContent = getActiveStudentRegistrations().length;
+    }
+
+    /**
+     * Open Registration Modal with Full-Width 16:9 Banner, Sample Profile Switcher, & Custom Matric Validation
+     */
+    function openRegistrationModal(eventId) {
+      const evt = CAMPUS_EVENTS.find(e => e.id === eventId);
+      if (!evt) return;
+      const building = CAMPUS_BUILDINGS.find(b => b.id === evt.buildingId);
+      document.getElementById('reg-event-id').value = evt.id;
+
+      // Full-Width 16:9 Illustrated Event Banner at top of modal
+      regEventBannerEl.innerHTML = renderEventBannerSVG(evt, building);
+
+      renderModalSampleProfiles(evt.id);
+      setModalMode('sample');
+
+      // Reset custom sample input state
+      customMatricInput.value = '';
+      validateCustomMatricInput();
+
+      regModalEl.classList.remove('hidden');
+      regModalEl.classList.add('flex');
+    }
+
+    function renderModalSampleProfiles(eventId) {
+      modalSampleProfilesEl.innerHTML = state.sampleStudents.map(student => {
+        const isSelected = student.id === state.activeSampleStudentId;
+        const isAlreadyRegistered = state.registrations.some(
+          r => r.eventId === eventId && r.matricNo === student.matricNo
+        );
+        return `
+          <label class="flex items-center justify-between p-3 rounded-xl border-2 cursor-pointer transition ${
+            isSelected
+              ? 'border-ums-blue bg-blue-50/60'
+              : 'border-slate-200 bg-white hover:border-slate-300'
+          }">
+            <div class="flex items-center gap-3">
+              <input
+                type="radio"
+                name="modal-sample-student"
+                value="${student.id}"
+                ${isSelected ? 'checked' : ''}
+                class="w-4 h-4 text-ums-blue focus:ring-ums-blue"
+              />
+              <div>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900">${student.name}</p>
+                <p class="text-xs font-mono font-bold text-slate-600">${student.matricNo} • ${student.faculty}</p>
+              </div>
+            </div>
+            ${
+              isAlreadyRegistered
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Pass Claimed</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">Ready</span>'
+            }
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('input[name="modal-sample-student"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          state.activeSampleStudentId = e.target.value;
+          renderHeaderStudentSwitcher();
+          updatePassesBadge();
+          renderEventListings();
+          renderModalSampleProfiles(eventId);
+          updateConfirmSampleButtonState(eventId);
+        });
+      });
+
+      updateConfirmSampleButtonState(eventId);
+    }
+
+    function updateConfirmSampleButtonState(eventId) {
+      const student = getActiveSampleStudent();
+      const alreadyReg = state.registrations.some(
+        r => r.eventId === eventId && r.matricNo === student.matricNo
+      );
+      if (alreadyReg) {
+        confirmSampleBtnLabel.textContent = `Already Registered (${student.matricNo})`;
+        confirmSampleOneClickBtn.disabled = true;
+        confirmSampleOneClickBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        confirmSampleBtnLabel.textContent = `1-Click Register (${student.name})`;
+        confirmSampleOneClickBtn.disabled = false;
+        confirmSampleOneClickBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function setModalMode(mode) {
+      state.modalMode = mode;
+      if (mode === 'sample') {
+        modeSampleBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-ums-navy shadow-sm';
+        modeCustomBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        sampleProfilePanel.classList.remove('hidden');
+        customSampleForm.classList.add('hidden');
+      } else {
+        modeCustomBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-ums-navy shadow-sm';
+        modeSampleBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        sampleProfilePanel.classList.add('hidden');
+        customSampleForm.classList.remove('hidden');
+        customMatricInput.focus();
+      }
+    }
+
+    modeSampleBtn.addEventListener('click', () => setModalMode('sample'));
+    modeCustomBtn.addEventListener('click', () => setModalMode('custom'));
+
+    confirmSampleOneClickBtn.addEventListener('click', () => {
+      const eventId = document.getElementById('reg-event-id').value;
+      const student = getActiveSampleStudent();
+      closeRegistrationModal();
+      registerWithSampleStudent(eventId, student);
+    });
+
+    /**
+     * Strict 10-Character UMS Matric Validation (2 Uppercase Letters + 8 Digits, e.g. BI24110393)
+     * Automatically forces uppercase on input and disables confirmation if incomplete or invalid.
+     */
+    function validateCustomMatricInput() {
+      const rawVal = customMatricInput.value;
+      const hadLowercase = /[a-z]/.test(rawVal);
+      // Automatically force uppercase and strip spaces
+      const upperVal = rawVal.toUpperCase().replace(/\s+/g, '');
+      if (customMatricInput.value !== upperVal) {
+        customMatricInput.value = upperVal;
+      }
+
+      const len = upperVal.length;
+      matricCharCounter.textContent = `${len}/10`;
+
+      // Exact UMS Matric regex: 2 uppercase letters followed by 8 digits
+      const umsMatricRegex = /^[A-Z]{2}\d{8}$/;
+      const isValid = umsMatricRegex.test(upperVal);
+
+      if (len === 0) {
+        customMatricInput.classList.remove('border-emerald-500', 'border-rose-500');
+        customMatricInput.classList.add('border-slate-300');
+        matricCharCounter.className = 'text-[11px] font-mono font-bold text-slate-400';
+        matricValidationMsg.className = 'mt-1.5 text-xs font-semibold text-rose-600';
+        matricValidationMsg.textContent = 'Required: Enter 10-character UMS Matric ID (2 letters + 8 digits, e.g. BI24110393).';
+        confirmCustomSubmitBtn.disabled = true;
+        return false;
+      }
+
+      if (!isValid) {
+        customMatricInput.classList.remove('border-emerald-500', 'border-slate-300');
+        customMatricInput.classList.add('border-rose-500');
+        matricCharCounter.className = 'text-[11px] font-mono font-bold text-rose-600';
+        matricValidationMsg.className = 'mt-1.5 text-xs font-semibold text-rose-600';
+
+        if (hadLowercase) {
+          matricValidationMsg.textContent = `Auto-converted to uppercase (${upperVal}). Complete all 10 characters: 2 letters + 8 digits.`;
+        } else if (!/^[A-Z]{2}/.test(upperVal)) {
+          matricValidationMsg.textContent = 'Invalid prefix: Must start with 2 uppercase letters (e.g. BI, BS, BA).';
+        } else if (len < 10) {
+          matricValidationMsg.textContent = `Incomplete (${len}/10): Must be 2 letters followed by 8 digits (e.g. BI24110393).`;
+        } else {
+          matricValidationMsg.textContent = 'Invalid format: Characters 3–10 must all be digits (e.g. BI24110393).';
+        }
+        confirmCustomSubmitBtn.disabled = true;
+        return false;
+      }
+
+      // Valid 10-character UMS Matric ID
+      customMatricInput.classList.remove('border-rose-500', 'border-slate-300');
+      customMatricInput.classList.add('border-emerald-500');
+      matricCharCounter.className = 'text-[11px] font-mono font-bold text-emerald-700';
+      matricValidationMsg.className = 'mt-1.5 text-xs font-bold text-emerald-700';
+      matricValidationMsg.textContent = `✓ Valid 10-character UMS Matric format (${upperVal})`;
+      confirmCustomSubmitBtn.disabled = false;
+      return true;
+    }
+
+    customMatricInput.addEventListener('input', validateCustomMatricInput);
+
+    customSampleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateCustomMatricInput()) return;
+
+      const eventId = document.getElementById('reg-event-id').value;
+      const sampleName = document.getElementById('custom-sample-name').value.trim() || 'Sample UMS Student';
+      const matricNo = customMatricInput.value.trim().toUpperCase();
+      const faculty = document.getElementById('custom-sample-faculty').value;
+
+      closeRegistrationModal();
+      registerWithSampleStudent(eventId, {
+        name: sampleName,
+        matricNo,
+        faculty
+      });
+    });
+
+    function closeRegistrationModal() {
+      regModalEl.classList.add('hidden');
+      regModalEl.classList.remove('flex');
+    }
+
+    /**
+     * Open My Passes Modal (Strictly Scoped to the Currently Active Student)
+     */
+    function openPassesModal() {
+      const activeStudent = getActiveSampleStudent();
+      const studentPasses = getActiveStudentRegistrations();
+
+      passesModalSubtitleEl.textContent = `${activeStudent.name} • ${activeStudent.matricNo} (${activeStudent.faculty})`;
+
+      if (studentPasses.length === 0) {
+        passesListContainerEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-7 text-center border border-slate-200 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 0 0-2 2v3a2 2 0 1 1 0 4v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a2 2 0 1 1 0-4V7a2 2 0 0 0-2-2H5Z" />
+              </svg>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-sm sm:text-base">No confirmed passes for ${activeStudent.name}</p>
+              <p class="text-xs text-slate-500 mt-1">Matric <span class="font-mono font-bold text-slate-700">${activeStudent.matricNo}</span> has 0 passes. Tap "1-Click Register" on any event card to claim a seat.</p>
+            </div>
+            <button type="button" id="empty-passes-browse-btn" class="px-4 py-2 rounded-xl bg-ums-blue text-white text-xs font-bold hover:bg-ums-navy transition">
+              Browse Campus Events
+            </button>
+          </div>
+        `;
+        const browseBtn = document.getElementById('empty-passes-browse-btn');
+        if (browseBtn) {
+          browseBtn.addEventListener('click', closePassesModal);
+        }
+      } else {
+        passesListContainerEl.innerHTML = studentPasses.map(reg => {
+          const evt = CAMPUS_EVENTS.find(e => e.id === reg.eventId);
+          if (!evt) return '';
+          const building = CAMPUS_BUILDINGS.find(b => b.id === evt.buildingId);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 flex items-start justify-between gap-3 border-b border-dashed border-slate-300">
+                <div>
+                  <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-ums-navy text-amber-400">${reg.passCode}</span>
+                  <h4 class="font-extrabold text-slate-900 text-sm sm:text-base mt-1.5">${evt.title}</h4>
+                  <p class="text-xs text-slate-600 mt-0.5">${building ? building.name : ''} • ${evt.room}</p>
+                  <p class="text-xs font-semibold text-ums-pink mt-1">${evt.date} | ${evt.time}</p>
+                </div>
+                <button
+                  type="button"
+                  data-cancel-pass-code="${reg.passCode}"
+                  class="cancel-pass-btn text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition shrink-0"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div class="px-4 py-2.5 bg-slate-50 flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-slate-400">Student:</span>
+                  <span class="font-bold text-slate-800 ml-1">${reg.studentName}</span>
+                </div>
+                <div class="font-mono font-bold text-ums-blue">
+                  ${reg.matricNo} (${reg.faculty})
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.cancel-pass-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const passCode = btn.getAttribute('data-cancel-pass-code');
+            const targetIdx = state.registrations.findIndex(
+              r => r.passCode === passCode && r.matricNo === activeStudent.matricNo
+            );
+            if (targetIdx !== -1) {
+              state.registrations.splice(targetIdx, 1);
+              updatePassesBadge();
+              openPassesModal();
+              renderEventListings();
+              showToast(`Pass ${passCode} cancelled for ${activeStudent.matricNo}.`, false);
+            }
+          });
+        });
+      }
+
+      passesModalEl.classList.remove('hidden');
+      passesModalEl.classList.add('flex');
+    }
+
+    function closePassesModal() {
+      passesModalEl.classList.add('hidden');
+      passesModalEl.classList.remove('flex');
+    }
+
+    /**
+     * Show non-intrusive toast message
+     */
+    let toastTimer = null;
+    function showToast(msg, showPassAction = true) {
+      const toastBanner = document.getElementById('toast-banner');
+      const toastMsg = document.getElementById('toast-message');
+      const toastBtn = document.getElementById('toast-view-pass-btn');
+      toastMsg.textContent = msg;
+      if (showPassAction) {
+        toastBtn.classList.remove('hidden');
+      } else {
+        toastBtn.classList.add('hidden');
+      }
+      toastBanner.classList.remove('opacity-0', 'translate-y-4');
+      toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.add('opacity-0', 'translate-y-4');
+        toastBanner.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
+    }
+
+    document.getElementById('toast-view-pass-btn').addEventListener('click', () => {
+      openPassesModal();
+    });
+
+    /**
+     * Mobile Touch Map: Native Two-Finger Pinch-to-Zoom, Smooth One-Finger Pan, & Responsive Framing
+     */
+    const mapViewport = document.getElementById('map-viewport');
+    const campusMapSvg = document.getElementById('campus-map-svg');
+    const mapWorldGroup = document.getElementById('map-world-group');
+
+    function clampMapTransform() {
+      const s = state.mapTransform.scale;
+      const maxOffsetX = 480 * s;
+      const maxOffsetY = 340 * s;
+      state.mapTransform.x = Math.max(-maxOffsetX, Math.min(maxOffsetX, state.mapTransform.x));
+      state.mapTransform.y = Math.max(-maxOffsetY, Math.min(maxOffsetY, state.mapTransform.y));
+    }
+
+    function applyMapTransform(smooth = false) {
+      clampMapTransform();
+      if (smooth) {
+        mapWorldGroup.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+      } else {
+        mapWorldGroup.style.transition = 'none';
+      }
+      const { x, y, scale } = state.mapTransform;
+      mapWorldGroup.setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
+    }
+
+    function zoomMap(delta, centerX = 500, centerY = 360) {
+      const oldScale = state.mapTransform.scale;
+      const newScale = Math.min(2.5, Math.max(0.75, +(oldScale + delta).toFixed(3)));
+      state.mapTransform.x = centerX - (centerX - state.mapTransform.x) * (newScale / oldScale);
+      state.mapTransform.y = centerY - (centerY - state.mapTransform.y) * (newScale / oldScale);
+      state.mapTransform.scale = newScale;
+      applyMapTransform(true);
+    }
+
+    function resetMapTransform() {
+      state.mapTransform = { x: 0, y: 0, scale: 1 };
+      applyMapTransform(true);
+    }
+
+    // Convert screen client coordinates into SVG 1000x720 viewBox coordinates
+    function clientToSVGPoint(clientX, clientY) {
+      const rect = campusMapSvg.getBoundingClientRect();
+      const viewAspect = 1000 / 720;
+      const elemAspect = rect.width / rect.height;
+      let renderW = rect.width;
+      let renderH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (elemAspect > viewAspect) {
+        renderW = rect.height * viewAspect;
+        offsetX = (rect.width - renderW) / 2;
+      } else {
+        renderH = rect.width / viewAspect;
+        offsetY = (rect.height - renderH) / 2;
+      }
+
+      const svgX = ((clientX - rect.left - offsetX) / renderW) * 1000;
+      const svgY = ((clientY - rect.top - offsetY) / renderH) * 720;
+      return { x: svgX, y: svgY };
+    }
+
+    function getTouchDistance(t1, t2) {
+      const dx = t2.clientX - t1.clientX;
+      const dy = t2.clientY - t1.clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    function getTouchMidpoint(t1, t2) {
+      return {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2
+      };
+    }
+
+    // Mouse Panning
+    mapViewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) return;
+      state.isDragging = true;
+      state.hasDraggedDistance = 0;
+      state.dragStart = clientToSVGPoint(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!state.isDragging) return;
+      const pt = clientToSVGPoint(e.clientX, e.clientY);
+      const dx = pt.x - state.dragStart.x;
+      const dy = pt.y - state.dragStart.y;
+      state.hasDraggedDistance += Math.abs(dx) + Math.abs(dy);
+      state.mapTransform.x += dx;
+      state.mapTransform.y += dy;
+      state.dragStart = pt;
+      applyMapTransform(false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+
+    // Native Touch Events: 1-Finger Smooth Pan + 2-Finger Pinch-to-Zoom
+    mapViewport.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button')) return;
+      if (e.touches.length === 1) {
+        state.isPinching = false;
+        state.isDragging = true;
+        state.hasDraggedDistance = 0;
+        state.dragStart = clientToSVGPoint(e.touches[0].clientX, e.touches[0].clientY);
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        state.isDragging = false;
+        state.isPinching = true;
+        state.hasDraggedDistance = 999;
+        state.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+        state.pinchStartScale = state.mapTransform.scale;
+        state.pinchStartTransform = { x: state.mapTransform.x, y: state.mapTransform.y };
+        const midClient = getTouchMidpoint(e.touches[0], e.touches[1]);
+        state.pinchMidSVG = clientToSVGPoint(midClient.x, midClient.y);
+      }
+    }, { passive: false });
+
+    mapViewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && state.isPinching) {
+        e.preventDefault();
+        const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+        if (state.pinchStartDist <= 0) return;
+        const scaleFactor = currentDist / state.pinchStartDist;
+        const newScale = Math.min(2.5, Math.max(0.75, state.pinchStartScale * scaleFactor));
+
+        const midClient = getTouchMidpoint(e.touches[0], e.touches[1]);
+        const currentMidSVG = clientToSVGPoint(midClient.x, midClient.y);
+
+        const ratio = newScale / state.pinchStartScale;
+        state.mapTransform.scale = newScale;
+        state.mapTransform.x = currentMidSVG.x - (state.pinchMidSVG.x - state.pinchStartTransform.x) * ratio;
+        state.mapTransform.y = currentMidSVG.y - (state.pinchMidSVG.y - state.pinchStartTransform.y) * ratio;
+        applyMapTransform(false);
+      } else if (e.touches.length === 1 && state.isDragging && !state.isPinching) {
+        e.preventDefault();
+        const pt = clientToSVGPoint(e.touches[0].clientX, e.touches[0].clientY);
+        const dx = pt.x - state.dragStart.x;
+        const dy = pt.y - state.dragStart.y;
+        state.hasDraggedDistance += Math.abs(dx) + Math.abs(dy);
+        state.mapTransform.x += dx;
+        state.mapTransform.y += dy;
+        state.dragStart = pt;
+        applyMapTransform(false);
+      }
+    }, { passive: false });
+
+    mapViewport.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        state.isDragging = false;
+        state.isPinching = false;
+      } else if (e.touches.length === 1) {
+        state.isPinching = false;
+        state.isDragging = true;
+        state.dragStart = clientToSVGPoint(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    });
+
+    mapViewport.addEventListener('touchcancel', () => {
+      state.isDragging = false;
+      state.isPinching = false;
+    });
+
+    // Desktop Mouse Wheel Zoom
+    mapViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pt = clientToSVGPoint(e.clientX, e.clientY);
+      const delta = e.deltaY < 0 ? 0.16 : -0.16;
+      zoomMap(delta, pt.x, pt.y);
+    }, { passive: false });
+
+    // Button Controls
+    document.getElementById('zoom-in-btn').addEventListener('click', () => zoomMap(0.24));
+    document.getElementById('zoom-out-btn').addEventListener('click', () => zoomMap(-0.24));
+    document.getElementById('reset-map-btn').addEventListener('click', resetMapTransform);
+
+    function clearBuildingSelection() {
+      state.selectedBuildingId = null;
+      resetMapTransform();
+      renderAll();
+    }
+
+    showAllBuildingsBtn.addEventListener('click', clearBuildingSelection);
+    headerResetVenueBtn.addEventListener('click', clearBuildingSelection);
+    clearBuildingFilterBtn.addEventListener('click', clearBuildingSelection);
+    document.getElementById('brand-reset-btn').addEventListener('click', () => {
+      state.selectedBuildingId = null;
+      state.selectedCategory = 'All';
+      state.searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtnEl.classList.add('hidden');
+      resetMapTransform();
+      renderAll();
+    });
+
+    // Search Input Handler
+    searchInputEl.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      if (state.searchQuery.trim().length > 0) {
+        clearSearchBtnEl.classList.remove('hidden');
+      } else {
+        clearSearchBtnEl.classList.add('hidden');
+      }
+      renderAll();
+    });
+
+    clearSearchBtnEl.addEventListener('click', () => {
+      state.searchQuery = '';
+      searchInputEl.value = '';
+      clearSearchBtnEl.classList.add('hidden');
+      renderAll();
+    });
+
+    // Modal Close Listeners
+    document.getElementById('close-reg-modal-btn').addEventListener('click', closeRegistrationModal);
+    document.getElementById('cancel-reg-btn-sample').addEventListener('click', closeRegistrationModal);
+    document.getElementById('cancel-reg-btn-custom').addEventListener('click', closeRegistrationModal);
+    document.getElementById('open-passes-btn').addEventListener('click', openPassesModal);
+    document.getElementById('close-passes-modal-btn').addEventListener('click', closePassesModal);
+
+    regModalEl.addEventListener('click', (e) => {
+      if (e.target === regModalEl) closeRegistrationModal();
+    });
+    passesModalEl.addEventListener('click', (e) => {
+      if (e.target === passesModalEl) closePassesModal();
+    });
+
+    /**
+     * Master Render Function
+     */
+    function renderAll() {
+      renderHeaderStudentSwitcher();
+      renderCategoryFilters();
+      renderCampusMapBuildings();
+      renderEventListings();
+      updatePassesBadge();
+    }
+
+    // Initialize Application
+    renderAll();
+  </script>
+</body>
+</html>
