@@ -75,12 +75,15 @@
       transform-box: fill-box;
       animation: pulseRing 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
     }
+    #map-world-group {
+      transform-origin: 0 0;
+      will-change: transform;
+    }
     .building-node {
       cursor: pointer;
-      transition: opacity 0.25s ease;
     }
     .building-node:hover .building-shape {
-      filter: brightness(1.07);
+      opacity: 0.92;
     }
   </style>
 </head>
@@ -200,7 +203,7 @@
 
         <!-- Interactive Map Viewport -->
         <div id="map-viewport" class="relative w-full h-[360px] sm:h-[470px] lg:h-[620px] bg-[#D9F2E1] overflow-hidden select-none touch-none">
-          <!-- Illustrated Interactive UMS Kota Kinabalu Campus SVG -->
+          <!-- Illustrated Interactive UMS Kota Kinabalu Campus SVG (GPU-Accelerated Pan & Zoom) -->
           <svg
             id="campus-map-svg"
             viewBox="0 0 1000 720"
@@ -227,18 +230,10 @@
                 <stop offset="65%" stop-color="#22C55E" stop-opacity="0.16" />
                 <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
               </radialGradient>
-              <!-- Drop Shadow for Buildings -->
-              <filter id="buildingShadow" x="-25%" y="-25%" width="150%" height="150%">
-                <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.24" />
-              </filter>
-              <!-- Badge Shadow -->
-              <filter id="badgeShadow" x="-35%" y="-35%" width="170%" height="170%">
-                <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.32" />
-              </filter>
             </defs>
 
-            <!-- Pannable & Zoomable World Group -->
-            <g id="map-world-group" transform="translate(0, 0) scale(1)">
+            <!-- GPU-Accelerated Pannable & Zoomable World Group -->
+            <g id="map-world-group">
               <!-- Base Landmass -->
               <rect x="-250" y="-250" width="1500" height="1220" fill="url(#landGrad)" />
 
@@ -318,7 +313,7 @@
                 <text x="0" y="25" text-anchor="middle" fill="#0F172A" font-size="9.5" font-weight="800">Main Gate</text>
               </g>
 
-              <!-- Dynamic Interactive Building Nodes Container (Rendered by JS) -->
+              <!-- Dynamic Interactive Building Nodes Container (Rendered by JS without expensive blur filters) -->
               <g id="campus-buildings-layer"></g>
             </g>
           </svg>
@@ -1002,6 +997,7 @@
         y: 0,
         scale: 1
       },
+      rafPending: false,
       isDragging: false,
       dragStart: { x: 0, y: 0 },
       hasDraggedDistance: 0,
@@ -1152,33 +1148,39 @@
       switch (building.shapeType) {
         case 'octagonal': // Dewan Canselor
           return `
+            <polygon points="-26,-7 -12,-21 12,-21 26,-7 26,15 12,27 -12,27 -26,15" fill="rgba(15,23,42,0.18)" />
             <polygon points="-26,-10 -12,-24 12,-24 26,-10 26,12 12,24 -12,24 -26,12" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
             <polygon points="-16,-6 -7,-15 7,-15 16,-6 16,7 7,15 -7,15 -16,7" fill="${building.roofAccent}" opacity="0.6" />
           `;
         case 'stadium': // Kompleks Sukan
           return `
+            <rect x="-32" y="-17" width="64" height="40" rx="20" fill="rgba(15,23,42,0.18)" />
             <rect x="-32" y="-20" width="64" height="40" rx="20" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
             <rect x="-21" y="-11" width="42" height="22" rx="11" fill="#DCFCE7" stroke="#FFFFFF" stroke-width="1.5" />
           `;
         case 'dome': // Masjid UMS
           return `
+            <rect x="-24" y="-15" width="48" height="36" rx="8" fill="rgba(15,23,42,0.18)" />
             <rect x="-24" y="-18" width="48" height="36" rx="8" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
             <circle cx="0" cy="0" r="13" fill="${building.roofAccent}" stroke="${building.color}" stroke-width="2" />
             <circle cx="0" cy="0" r="4" fill="${building.color}" />
           `;
         case 'tiered': // Perpustakaan UMS
           return `
+            <rect x="-28" y="-15" width="56" height="36" rx="6" fill="rgba(15,23,42,0.18)" />
             <rect x="-28" y="-18" width="56" height="36" rx="6" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
             <rect x="-20" y="-11" width="40" height="22" rx="3" fill="${building.roofAccent}" opacity="0.72" />
             <line x1="-20" y1="0" x2="20" y2="0" stroke="${building.color}" stroke-width="2" />
           `;
         case 'coastal': // ODEC Beach Pavilion
           return `
+            <path d="M -26,13 L 0,-19 L 26,13 Z" fill="rgba(15,23,42,0.18)" />
             <path d="M -26,10 L 0,-22 L 26,10 Z" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round" />
             <rect x="-18" y="8" width="36" height="10" rx="3" fill="${building.roofAccent}" />
           `;
         default: // FKI, Galeri Azman Hashim, DKP
           return `
+            <rect x="-26" y="-15" width="52" height="36" rx="8" fill="rgba(15,23,42,0.18)" />
             <rect x="-26" y="-18" width="52" height="36" rx="8" fill="${building.color}" stroke="${stroke}" stroke-width="${strokeW}" />
             <rect x="-17" y="-10" width="14" height="20" rx="2" fill="${building.roofAccent}" opacity="0.82" />
             <rect x="3" y="-10" width="14" height="20" rx="2" fill="${building.roofAccent}" opacity="0.58" />
@@ -1187,7 +1189,7 @@
     }
 
     /**
-     * Render Interactive Buildings + Event Count Badges onto the SVG Map
+     * Render Interactive Buildings + Event Count Badges onto the SVG Map (Zero CPU-heavy blur filters)
      */
     function renderCampusMapBuildings() {
       const matchingEvents = getCategoryAndSearchFilteredEvents();
@@ -1215,7 +1217,7 @@
             ${isSelected ? `<circle cx="0" cy="0" r="36" fill="#F59E0B" opacity="0.35" class="pulse-ring" />` : ''}
             ${isSelected ? `<circle cx="0" cy="0" r="35" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5 3" />` : ''}
 
-            <g class="building-shape" filter="url(#buildingShadow)">
+            <g class="building-shape">
               ${getBuildingArchitectureSVG(b, isSelected)}
             </g>
 
@@ -1242,7 +1244,8 @@
             </g>
 
             <!-- Event Count Badge -->
-            <g transform="translate(24, -22)" filter="url(#badgeShadow)">
+            <g transform="translate(24, -22)">
+              <circle cx="0" cy="2" r="13" fill="rgba(15,23,42,0.22)" />
               <circle
                 cx="0"
                 cy="0"
@@ -1979,7 +1982,7 @@
     });
 
     /**
-     * Mobile Touch Map: Native Two-Finger Pinch-to-Zoom, Smooth One-Finger Pan, & Responsive Framing
+     * Mobile Touch Map: GPU-Accelerated Two-Finger Pinch-to-Zoom & Smooth One-Finger Pan
      */
     const mapViewport = document.getElementById('map-viewport');
     const campusMapSvg = document.getElementById('campus-map-svg');
@@ -2001,7 +2004,16 @@
         mapWorldGroup.style.transition = 'none';
       }
       const { x, y, scale } = state.mapTransform;
-      mapWorldGroup.setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
+      mapWorldGroup.style.transform = `translate3d(${x}px, ${y}px, 0px) scale(${scale})`;
+    }
+
+    function scheduleMapRender() {
+      if (state.rafPending) return;
+      state.rafPending = true;
+      requestAnimationFrame(() => {
+        state.rafPending = false;
+        applyMapTransform(false);
+      });
     }
 
     function zoomMap(delta, centerX = 500, centerY = 360) {
@@ -2071,7 +2083,7 @@
       state.mapTransform.x += dx;
       state.mapTransform.y += dy;
       state.dragStart = pt;
-      applyMapTransform(false);
+      scheduleMapRender();
     });
 
     window.addEventListener('mouseup', () => {
@@ -2114,7 +2126,7 @@
         state.mapTransform.scale = newScale;
         state.mapTransform.x = currentMidSVG.x - (state.pinchMidSVG.x - state.pinchStartTransform.x) * ratio;
         state.mapTransform.y = currentMidSVG.y - (state.pinchMidSVG.y - state.pinchStartTransform.y) * ratio;
-        applyMapTransform(false);
+        scheduleMapRender();
       } else if (e.touches.length === 1 && state.isDragging && !state.isPinching) {
         e.preventDefault();
         const pt = clientToSVGPoint(e.touches[0].clientX, e.touches[0].clientY);
@@ -2124,7 +2136,7 @@
         state.mapTransform.x += dx;
         state.mapTransform.y += dy;
         state.dragStart = pt;
-        applyMapTransform(false);
+        scheduleMapRender();
       }
     }, { passive: false });
 
@@ -2220,6 +2232,7 @@
     }
 
     // Initialize Application
+    applyMapTransform(false);
     renderAll();
   </script>
 </body>
